@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>小黑貓陪讀｜憲法表決門檻</title>
+  <style>
+    :root {
+      --bg: #fff8ed; --card: #ffffff;
+      --primary: #ff9f43; --primary-dark: #e67e22;
+      --mint: #2ed573; --mint-dark: #1ea858;
+      --berry: #ff6b81; --berry-dark: #d94b60;
+      --text: #3d342d; --muted: #8c7b6b;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top left, #ffeaa7 0%, transparent 40%),
+                  radial-gradient(circle at bottom right, #dff9fb 0%, transparent 45%), var(--bg);
+      color: var(--text); display: flex; justify-content: center; min-height: 100vh;
+    }
+    .app { width: 100%; max-width: 440px; min-height: 100vh; display: flex; flex-direction: column; padding: 14px 16px 18px; position: relative; }
+    .top-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .badge-streak { background: #fff; border: 2px solid #ffe0b2; border-radius: 99px; padding: 4px 10px; font-size: 13px; font-weight: 800; color: #e67e22; box-shadow: 0 2px 0 #ffe0b2; white-space: nowrap; }
+    .progress-wrap { flex: 1; height: 14px; background: #efe4d2; border-radius: 99px; overflow: hidden; border: 2px solid #fff; box-shadow: inset 0 2px 4px rgba(0,0,0,0.06); }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffbe76, #2ed573); border-radius: 99px; transition: width 0.35s cubic-bezier(.34,1.56,.64,1); }
+    .count { font-size: 13px; font-weight: 800; color: var(--muted); }
+    .question-box { background: var(--card); border-radius: 22px; padding: 18px; border: 2px solid #f3e5d0; box-shadow: 0 6px 0 #efe0c9, 0 10px 20px rgba(120,85,40,0.06); margin-bottom: 8px; }
+    .category { display: inline-block; font-size: 12px; font-weight: 800; color: #d35400; background: #fff0db; padding: 4px 12px; border-radius: 99px; margin-bottom: 10px; border: 1.5px solid #ffd6a5; }
+    .q-text { font-size: 18.5px; line-height: 1.5; font-weight: 700; margin: 0; }
+    .kw { background: linear-gradient(transparent 55%, #ffeaa7 55%); padding: 0 3px; border-radius: 3px; }
+    .mascot-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 0 6px; position: relative; min-height: 220px; }
+    .speech-bubble { background: #fff; border-radius: 18px; padding: 8px 16px; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: var(--text); border: 2px solid #f0e2cc; box-shadow: 0 3px 0 #f0e2cc; position: relative; max-width: 90%; text-align: center; margin-bottom: 2px; z-index: 2; }
+    .speech-bubble::after { content: ""; position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); border-width: 9px 8px 0 8px; border-style: solid; border-color: #fff transparent transparent transparent; }
+    .speech-bubble::before { content: ""; position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); border-width: 10px 9px 0 9px; border-style: solid; border-color: #f0e2cc transparent transparent transparent; }
+    .cat-stage-wrap { width: 190px; height: 190px; cursor: pointer; display: flex; align-items: center; justify-content: center; position: relative; animation: catBreath 3s ease-in-out infinite; transform-origin: bottom center; }
+    .cat-shadow { position: absolute; bottom: 10px; width: 110px; height: 16px; background: rgba(61,52,45,0.12); border-radius: 50%; z-index: 0; }
+    .cat-stage-wrap svg { width: 100%; height: 100%; position: relative; z-index: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.08)); }
+    @keyframes catBreath { 0%, 100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.02) translateY(-3px); } }
+    .cat-stage-wrap.happy { animation: catJump 0.45s cubic-bezier(.34,1.56,.64,1) 2; }
+    @keyframes catJump { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-14px) scale(1.06); } }
+    .cat-stage-wrap.petted { animation: catSquish 0.35s ease; }
+    @keyframes catSquish { 0% { transform: scale(1, 1); } 40% { transform: scale(1.08, 0.92); } 75% { transform: scale(0.96, 1.04); } 100% { transform: scale(1, 1); } }
+    .tail-wag { transform-origin: 122px 150px; animation: wag 2.4s ease-in-out infinite; }
+    @keyframes wag { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(8deg); } }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 4px; }
+    .opt-btn { background: #fff; border: 2px solid #e6d8c3; border-radius: 18px; padding: 18px 10px; font-size: 19px; font-weight: 800; color: var(--text); cursor: pointer; box-shadow: 0 5px 0 #e6d8c3; transition: transform 0.1s, box-shadow 0.1s, background 0.15s; }
+    .opt-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #e6d8c3; }
+    .opt-btn.correct { background: var(--mint); border-color: var(--mint-dark); color: #fff; box-shadow: 0 5px 0 var(--mint-dark); }
+    .opt-btn.wrong { background: var(--berry); border-color: var(--berry-dark); color: #fff; box-shadow: 0 5px 0 var(--berry-dark); }
+    .sheet-mask { position: fixed; inset: 0; background: rgba(61,52,45,0.4); backdrop-filter: blur(2px); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
+    .sheet-mask.show { display: flex; }
+    .sheet { width: 100%; max-width: 440px; background: #fffaf2; border-radius: 26px 26px 0 0; padding: 18px 18px 22px; border-top: 3px solid #ffe0b2; animation: slideUp 0.25s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .sheet-cat { width: 64px; height: 64px; flex-shrink: 0; }
+    .sheet-title { font-size: 16px; font-weight: 800; color: var(--berry-dark); margin: 0; }
+    .sheet-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .cmp-card { border-radius: 16px; padding: 12px; font-size: 13px; line-height: 1.45; }
+    .cmp-wrong { background: #fff0f2; border: 2px solid #ffc9d2; }
+    .cmp-correct { background: #eefcf4; border: 2px solid #b8f2cf; }
+    .cmp-card b { display: block; margin-bottom: 4px; font-size: 13.5px; }
+    .ai-box { background: #eef5ff; border: 2px solid #c9dfff; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.5; margin-bottom: 12px; display: none; color: #2c4a7a; font-weight: 600; }
+    .ai-box.show { display: block; }
+    .btn-row { display: flex; gap: 10px; }
+    .btn { flex: 1; padding: 13px; border: none; border-radius: 16px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .btn-ai { background: #e1eeff; color: #2f6fde; box-shadow: 0 4px 0 #c2daff; }
+    .btn-next { background: var(--primary); color: #fff; box-shadow: 0 4px 0 var(--primary-dark); }
+    .result { text-align: center; margin-top: 30px; display: none; background: #fff; border-radius: 26px; padding: 28px 20px; border: 2px solid #f3e5d0; box-shadow: 0 6px 0 #efe0c9; }
+    .result.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="quizView" style="display:flex; flex-direction:column; flex:1;">
+      <div class="top-bar">
+        <div id="streakBadge" class="badge-streak">🐾 0 連擊</div>
+        <div class="progress-wrap"><div id="progressFill" class="progress-fill"></div></div>
+        <div id="countText" class="count">0 / 5</div>
+      </div>
+      <div class="question-box">
+        <span id="qCat" class="category">分類</span>
+        <p id="qText" class="q-text"></p>
+      </div>
+      <div class="mascot-stage">
+        <div id="catBubble" class="speech-bubble">嗨！我陪你一起看這題，點我還可以摸摸喔～</div>
+        <div id="catAvatar" class="cat-stage-wrap" onclick="petCat()">
+          <div class="cat-shadow"></div>
+          <div id="catSvgBox" style="width:100%;height:100%;"></div>
+        </div>
+      </div>
+      <div id="optionsBox" class="options"></div>
+    </div>
+    <div id="resultView" class="result">
+      <div id="winCat" style="width:180px;height:180px;margin:0 auto 10px;"></div>
+      <h2 style="margin:6px 0;">第一關通關喵！🎉</h2>
+      <p id="resultSummary" style="color: var(--muted); line-height: 1.6; font-weight:600;"></p>
+      <button class="btn btn-next" style="width:100%; margin-top:16px;" onclick="restart()">再跟小黑貓玩一次</button>
+    </div>
+  </div>
+  <div id="sheetMask" class="sheet-mask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div id="sheetCat" class="sheet-cat"></div>
+        <div>
+          <h3 id="cmpTitle" class="sheet-title">差一點點喵！</h3>
+          <p class="sheet-sub">這組超容易搞混，並排看一次就記住啦</p>
+        </div>
+      </div>
+      <div class="compare-grid">
+        <div class="cmp-card cmp-wrong"><b id="wrongLabel"></b><span id="wrongDesc"></span></div>
+        <div class="cmp-card cmp-correct"><b id="correctLabel"></b><span id="correctDesc"></span></div>
+      </div>
+      <div id="aiBox" class="ai-box"></div>
+      <div class="btn-row">
+        <button class="btn btn-ai" onclick="showAiTip()">🐱 聽黑貓口訣</button>
+        <button class="btn btn-next" onclick="nextQuestion()">記住了，繼續！</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    function getCatSVG(mood = "normal") {
+      const eyes = mood === "happy" || mood === "win"
+        ? `<path d="M62 84 Q74 68 86 84" fill="none" stroke="#ffd43b" stroke-width="6" stroke-linecap="round"/><path d="M114 84 Q126 68 138 84" fill="none" stroke="#ffd43b" stroke-width="6" stroke-linecap="round"/>`
+        : mood === "comfort"
+        ? `<g><ellipse cx="74" cy="83" rx="16" ry="15" fill="url(#eyeGrad)" stroke="#111" stroke-width="2.5"/><ellipse cx="77" cy="83" rx="9" ry="11" fill="#0d0d0d"/><circle cx="72" cy="77" r="4.5" fill="#fff"/><circle cx="81" cy="88" r="2.2" fill="#fff"/></g><g><ellipse cx="126" cy="83" rx="16" ry="15" fill="url(#eyeGrad)" stroke="#111" stroke-width="2.5"/><ellipse cx="123" cy="83" rx="9" ry="11" fill="#0d0d0d"/><circle cx="121" cy="77" r="4.5" fill="#fff"/><circle cx="130" cy="88" r="2.2" fill="#fff"/></g>`
+        : `<g><path d="M56 80 Q68 62 88 73 Q92 92 74 96 Q58 95 56 80 Z" fill="url(#eyeGrad)" stroke="#0f0f0f" stroke-width="2.6"/><ellipse cx="76" cy="82" rx="8.5" ry="11" fill="#0b0b0b"/><circle cx="71" cy="76" r="4" fill="#fff"/><circle cx="80" cy="87" r="2" fill="#fff"/></g><g><path d="M144 80 Q132 62 112 73 Q108 92 126 96 Q142 95 144 80 Z" fill="url(#eyeGrad)" stroke="#0f0f0f" stroke-width="2.6"/><ellipse cx="124" cy="82" rx="8.5" ry="11" fill="#0b0b0b"/><circle cx="120" cy="76" r="4" fill="#fff"/><circle cx="129" cy="87" r="2" fill="#fff"/></g>`;
+      const brows = mood === "comfort"
+        ? `<path d="M72 64 Q82 59 88 64" stroke="#4a4a4a" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M128 64 Q118 59 112 64" stroke="#4a4a4a" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+        : `<ellipse cx="81" cy="60" rx="5.5" ry="3" transform="rotate(18 81 60)" fill="#4a4a4a"/><ellipse cx="119" cy="60" rx="5.5" ry="3" transform="rotate(-18 119 60)" fill="#4a4a4a"/>`;
+      const mouth = mood === "happy" || mood === "win"
+        ? `<path d="M88 100 Q94 109 100 100 Q106 109 112 100" fill="none" stroke="#080808" stroke-width="2.8" stroke-linecap="round"/>`
+        : mood === "comfort"
+        ? `<path d="M92 105 Q100 99 108 105" fill="none" stroke="#080808" stroke-width="2.6" stroke-linecap="round"/>`
+        : `<path d="M88 100 Q94 107 100 100 Q106 107 112 100" fill="none" stroke="#080808" stroke-width="2.6" stroke-linecap="round"/>`;
+      const crown = mood === "win" ? `<path d="M74 36 L82 14 L100 28 L118 14 L126 36 Z" fill="#ffd32a" stroke="#e67e22" stroke-width="3" stroke-linejoin="round"/>` : ``;
+      return `<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="furHead" cx="45%" cy="32%" r="68%"><stop offset="0%" stop-color="#3c3c3c"/><stop offset="55%" stop-color="#202020"/><stop offset="100%" stop-color="#111111"/></radialGradient><linearGradient id="furBody" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#2e2e2e"/><stop offset="100%" stop-color="#141414"/></linearGradient><radialGradient id="eyeGrad" cx="45%" cy="40%" r="65%"><stop offset="0%" stop-color="#fff4a3"/><stop offset="50%" stop-color="#ffdd1a"/><stop offset="100%" stop-color="#f5a600"/></radialGradient></defs><g class="tail-wag"><path d="M122 156 Q160 154 152 120 Q150 109 162 107" fill="none" stroke="#1c1c1c" stroke-width="13" stroke-linecap="round"/><path d="M124 155 Q156 152 150 121" fill="none" stroke="#303030" stroke-width="4" stroke-linecap="round" opacity="0.5"/></g><ellipse cx="72" cy="147" rx="22" ry="24" fill="url(#furBody)" stroke="#0f0f0f" stroke-width="2.5"/><ellipse cx="128" cy="147" rx="22" ry="24" fill="url(#furBody)" stroke="#0f0f0f" stroke-width="2.5"/><path d="M72 110 L128 110 L138 164 L62 164 Z" fill="url(#furBody)"/><path d="M72 126 Q72 162 72 166" stroke="#0f0f0f" stroke-width="2.5"/><path d="M128 126 Q128 162 128 166" stroke="#0f0f0f" stroke-width="2.5"/><path d="M98 134 L98 166" stroke="#0f0f0f" stroke-width="2.5"/><ellipse cx="64" cy="166" rx="12" ry="9" fill="#222" stroke="#0f0f0f" stroke-width="2.2"/><ellipse cx="86" cy="168" rx="13" ry="10" fill="#262626" stroke="#0f0f0f" stroke-width="2.2"/><ellipse cx="114" cy="168" rx="13" ry="10" fill="#262626" stroke="#0f0f0f" stroke-width="2.2"/><ellipse cx="136" cy="166" rx="12" ry="9" fill="#222" stroke="#0f0f0f" stroke-width="2.2"/><path d="M82 164 L82 175 M90 164 L90 175 M110 164 L110 175 M118 164 L118 175" stroke="#0f0f0f" stroke-width="1.8" stroke-linecap="round"/><path d="M54 64 L48 16 Q50 10 82 34 Z" fill="url(#furHead)" stroke="#0f0f0f" stroke-width="2.8" stroke-linejoin="round"/><path d="M146 64 L152 16 Q150 10 118 34 Z" fill="url(#furHead)" stroke="#0f0f0f" stroke-width="2.8" stroke-linejoin="round"/><path d="M58 55 L54 24 L76 38 Z" fill="#181818" opacity="0.9"/><path d="M142 55 L146 24 L124 38 Z" fill="#181818" opacity="0.9"/>${crown}<path d="M100 32 C136 32 152 58 153 82 L160 88 L151 94 L156 100 L144 103 C134 118 118 122 100 122 C82 122 66 118 56 103 L44 100 L49 94 L40 88 L47 82 C48 58 64 32 100 32 Z" fill="url(#furHead)" stroke="#0f0f0f" stroke-width="2.8" stroke-linejoin="round"/><ellipse cx="90" cy="41" rx="22" ry="6" fill="#ffffff" opacity="0.06"/>${brows}${eyes}<path d="M94 94 Q100 91 106 94 L102 99 Q100 101 98 99 Z" fill="#ff9e80" stroke="#0f0f0f" stroke-width="1.5"/><ellipse cx="98" cy="94.5" rx="2.2" ry="1" fill="#fff" opacity="0.6"/>${mouth}<g stroke="#b8b8b8" stroke-width="1.4" stroke-linecap="round" opacity="0.85"><line x1="80" y1="96" x2="46" y2="91"/><line x1="80" y1="99" x2="44" y2="100"/><line x1="80" y1="102" x2="48" y2="108"/><line x1="120" y1="96" x2="154" y2="91"/><line x1="120" y1="99" x2="156" y2="100"/><line x1="120" y1="102" x2="152" y2="108"/></g></svg>`;
+    }
+    const stageData = [
+      { id:"q01", category:"不信任案（倒閣）", question:"立法院對行政院院長提出「不信任案」，需全體立法委員多少以上連署？", highlightKeywords:["不信任案","全體立法委員","連署"], options:["1/4","1/3","1/2","2/3"], answerIndex:1, confusionCard:{ title:"倒閣連署 vs. 罷免提議", wrongLabel:"1/4（常見混淆）", wrongDesc:"罷免總統、彈劾總統、修憲案的「提議」門檻才是全體立委 1/4。", correctLabel:"1/3 連署（正解）", correctDesc:"不信任案（倒閣）：全體立委 1/3 以上連署，全體 1/2 以上贊成通過。" }, aiCoachTip:"記一個大原則：只有『倒閣』的發動門檻是 1/3 連署（因為只要過 1/2 就能換院長，發動時稍微嚴格一點）。跟總統或憲法有關的，通通是 1/4 提議！" },
+      { id:"q02", category:"覆議案", question:"行政院移請立法院「覆議」，立法院如要維持原決議，需全體立法委員多少以上？", highlightKeywords:["覆議","維持原決議","全體立法委員"], options:["1/3","1/2","2/3","3/4"], answerIndex:1, confusionCard:{ title:"現行增修條文 vs. 憲法本文陷阱", wrongLabel:"2/3（舊本文陷阱）", wrongDesc:"過去《憲法》本文規定要「出席立委 2/3」，但早就被增修條文凍結了。", correctLabel:"1/2（正解）", correctDesc:"現行規定是「全體立法委員 1/2 以上」決議維持原案。" }, aiCoachTip:"出題老師超愛用舊的『2/3』來騙你！只要看到『覆議＋維持原決議』，現在一律只認『全體立委過半（1/2）』。" },
+      { id:"q03", category:"總統、副總統罷免案", question:"立法院提出總統、副總統「罷免案」送交公投前，須經全體立法委員多少同意？", highlightKeywords:["罷免案","全體立法委員","同意"], options:["1/4","1/2","2/3","3/4"], answerIndex:2, confusionCard:{ title:"罷免門檻：提議 vs. 同意", wrongLabel:"1/4 或 3/4（常見混淆）", wrongDesc:"1/4 是「提議」門檻；3/4 則是「修憲案」的同意門檻。", correctLabel:"2/3 同意（正解）", correctDesc:"罷免總統：全體 1/4 提議 → 全體 2/3 同意提出 → 交給全國選舉人投票。" }, aiCoachTip:"口訣：『罷免彈劾都一樣，一提四、二同意三』（1/4 提議，2/3 決議）。只有修憲才要更高的 3/4！" },
+      { id:"q04", category:"總統、副總統彈劾案", question:"立法院提出總統、副總統「彈劾案」後，應聲請哪個機關審理？", highlightKeywords:["彈劾案","聲請","審理"], options:["最高法院","憲法法庭","監察院","全體選舉人"], answerIndex:1, confusionCard:{ title:"罷免（交人民） vs. 彈劾（交法院）", wrongLabel:"監察院／全體選舉人", wrongDesc:"「罷免」才是交給全體選舉人；監察院已無彈劾總統之權。", correctLabel:"憲法法庭（正解）", correctDesc:"彈劾總統是追究法律責任，由立法院決議後聲請「憲法法庭」審理。" }, aiCoachTip:"看到『彈劾總統』找『法院（憲法法庭）』，因為是在告他違法；看到『罷免總統』找『人民（選舉人）』，因為是看民意。" },
+      { id:"q05", category:"憲法修正案", question:"立法院擬定「憲法修正案」並公告半年，須經出席立委多少決議提出？", highlightKeywords:["憲法修正案","出席立委","決議提出"], options:["1/2","2/3","3/4","4/5"], answerIndex:2, confusionCard:{ title:"修憲「出席 3/4」 vs. 罷免彈劾「全體 2/3」", wrongLabel:"2/3（常見混淆）", wrongDesc:"2/3 是罷免與彈劾總統的門檻，而且母數是「全體立法委員」。", correctLabel:"出席 3/4（正解）", correctDesc:"修憲門檻最高：全體 1/4 提議 → 全體 3/4 出席 → 出席 3/4 決議。" }, aiCoachTip:"修憲是國家最大條的事，所以門檻是所有題目裡最高的『三四、三四』（3/4 出席、3/4 決議）！" }
+    ];
+    const praiseLines = ["好強喔喵！這題直接秒殺 ✨","答對啦！腦袋超清楚～","穩穩拿下！小黑貓幫你灑花 🎉","就是這個節奏，繼續保持喵！"];
+    const petLines = ["呼嚕呼嚕～摸頭好舒服，快幫我選答案吧！","喵～你專心看黃色螢光筆重點喔！","再摸我就要給你加分啦（開玩笑的）","有我陪你，憲法數字一點都不難～"];
+    const idleLines = ["嗨！我陪你一起看這題，點我還可以摸摸喔～","別緊張，看黃色螢光筆重點就很好選！","慢慢來沒關係，我陪你一起抓出題陷阱～"];
+    let queue=[], totalGoal=stageData.length, passedCount=0, wrongCount=0, streak=0, currentQ=null, locked=false;
+    function setCat(mood, text) {
+      const av = document.getElementById("catAvatar");
+      av.classList.remove("happy","petted");
+      document.getElementById("catSvgBox").innerHTML = getCatSVG(mood);
+      if (mood === "happy") { void av.offsetWidth; av.classList.add("happy"); }
+      if (text) document.getElementById("catBubble").innerText = text;
+    }
+    function petCat() {
+      const av = document.getElementById("catAvatar");
+      av.classList.remove("petted","happy"); void av.offsetWidth; av.classList.add("petted");
+      document.getElementById("catBubble").innerText = petLines[Math.floor(Math.random()*petLines.length)];
+      if (navigator.vibrate) navigator.vibrate(25);
+    }
+    function highlight(text, keywords) {
+      let r = text; keywords.forEach(kw => { r = r.replace(kw, `<span class="kw">${kw}</span>`); }); return r;
+    }
+    function restart() {
+      queue=[...stageData]; passedCount=0; wrongCount=0; streak=0;
+      document.getElementById("resultView").classList.remove("show");
+      document.getElementById("quizView").style.display="flex";
+      document.getElementById("streakBadge").innerText="🐾 0 連擊";
+      setCat("normal", idleLines[0]); renderQuestion();
+    }
+    function renderQuestion() {
+      if (queue.length===0) {
+        document.getElementById("quizView").style.display="none";
+        document.getElementById("winCat").innerHTML=getCatSVG("win");
+        document.getElementById("resultView").classList.add("show");
+        document.getElementById("resultSummary").innerText=`已完成全部 ${totalGoal} 個核心考點！\n期間重練次數：${wrongCount} 次，越來越熟囉～`;
+        return;
+      }
+      locked=false; currentQ=queue[0];
+      document.getElementById("progressFill").style.width=`${(passedCount/totalGoal)*100}%`;
+      document.getElementById("countText").innerText=`${passedCount} / ${totalGoal}`;
+      document.getElementById("qCat").innerText=currentQ.category;
+      document.getElementById("qText").innerHTML=highlight(currentQ.question, currentQ.highlightKeywords);
+      const box=document.getElementById("optionsBox"); box.innerHTML="";
+      currentQ.options.forEach((opt, idx) => {
+        const btn=document.createElement("button"); btn.className="opt-btn"; btn.innerText=opt;
+        btn.onclick=()=>checkAnswer(idx, btn); box.appendChild(btn);
+      });
+    }
+    function checkAnswer(idx, btn) {
+      if (locked) return; locked=true;
+      if (idx===currentQ.answerIndex) {
+        btn.classList.add("correct"); streak++;
+        document.getElementById("streakBadge").innerText=`🐾 ${streak} 連擊`;
+        setCat("happy", praiseLines[Math.floor(Math.random()*praiseLines.length)]);
+        if (navigator.vibrate) navigator.vibrate(40);
+        queue.shift(); passedCount++;
+        setTimeout(()=>{ if(queue.length>0) setCat("normal", idleLines[passedCount%idleLines.length]); renderQuestion(); }, 700);
+      } else {
+        btn.classList.add("wrong"); streak=0;
+        document.getElementById("streakBadge").innerText="🐾 0 連擊";
+        setCat("comfort", "沒事沒事！我們並排對比一下就記住了～");
+        if (navigator.vibrate) navigator.vibrate([50,40,50]);
+        wrongCount++; queue.push(queue.shift()); openConfusionSheet();
+      }
+    }
+    function openConfusionSheet() {
+      const c=currentQ.confusionCard;
+      document.getElementById("sheetCat").innerHTML=getCatSVG("comfort");
+      document.getElementById("cmpTitle").innerText=c.title;
+      document.getElementById("wrongLabel").innerText=c.wrongLabel;
+      document.getElementById("wrongDesc").innerText=c.wrongDesc;
+      document.getElementById("correctLabel").innerText=c.correctLabel;
+      document.getElementById("correctDesc").innerText=c.correctDesc;
+      const aiBox=document.getElementById("aiBox");
+      aiBox.classList.remove("show"); aiBox.innerText=`🐱 黑貓教練口訣：${currentQ.aiCoachTip}`;
+      document.getElementById("sheetMask").classList.add("show");
+    }
+    function showAiTip() { document.getElementById("aiBox").classList.add("show"); }
+    function nextQuestion() { document.getElementById("sheetMask").classList.remove("show"); setCat("normal","這題等一下會再回來找你複習一次喔！"); renderQuestion(); }
+    restart();
+  </script>
+  <script src="fx.js"></script>
+</body>
+</html>
